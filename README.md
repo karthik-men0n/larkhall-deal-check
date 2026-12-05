@@ -59,6 +59,8 @@ Real engine output on Maya's files (`web/public/data/deal.json`, built by `pytho
 Spec: [`docs/PRD.md`](docs/PRD.md) · Build brief: [`BRIEF.md`](BRIEF.md) · Decisions: [`docs/decisions.md`](docs/decisions.md) · Architecture model: [`docs/architecture/architecture.yaml`](docs/architecture/architecture.yaml)
 
 ## Demo
+The [ElevenLabs WhatsApp setup](docs/whatsapp.md) includes an importable n8n lookup for testing 30- and 60-day cash forecasts by voice. Live delivery needs account setup and a handset test.
+
 _(video link and screenshots at submission)_
 
 ## Built today / reused / mocked
