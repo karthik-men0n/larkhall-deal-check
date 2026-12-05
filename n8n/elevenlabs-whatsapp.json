@@ -1,0 +1,82 @@
+{
+  "name": "Larkhall forecast for ElevenLabs WhatsApp",
+  "nodes": [
+    {
+      "id": "lookup",
+      "name": "Lookup request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "larkhall-elevenlabs-terms",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "522ff04b-7240-4a77-b95e-40920fc1191a"
+    },
+    {
+      "id": "deal",
+      "name": "Read checked deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://larkhall-deal-check.vercel.app/data/deal.json",
+        "options": {
+          "timeout": 8000
+        }
+      }
+    },
+    {
+      "id": "select",
+      "name": "Select forecast and evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const terms = $('Lookup request').first().json.body?.terms;\nconst ids = { '30': 'cash.low.with_deal_30', '60': 'cash.low.with_deal' };\nconst days = terms === 'both' ? ['30', '60'] : [terms];\nif (!days.every(day => typeof day === 'string' && Object.hasOwn(ids, day))) {\n  return [{ json: { status: 'clarify', message: 'Ask for 30 days, 60 days, or both.' } }];\n}\n\nconst deal = $input.first().json;\nconst forecasts = [];\nfor (const day of days) {\n  const figure = deal.figures?.find(item => item.id === ids[day]);\n  if (deal.fixture !== false || !Number.isSafeInteger(figure?.pence) || !figure.display ||\n      !figure.how || !figure.sources?.length) {\n    return [{ json: { status: 'unavailable', message: 'Ask Fiona to review the forecast.' } }];\n  }\n  forecasts.push({\n    payment_days: Number(day),\n    lowest_balance: figure.display,\n    calculation: figure.how,\n    figure_id: figure.id,\n    sources: figure.sources,\n  });\n}\nreturn [{ json: { status: 'ok', forecasts } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Lookup request": {
+      "main": [
+        [
+          {
+            "node": "Read checked deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read checked deal": {
+      "main": [
+        [
+          {
+            "node": "Select forecast and evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
