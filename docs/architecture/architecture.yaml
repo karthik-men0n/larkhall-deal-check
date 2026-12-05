@@ -18,3 +18,5 @@ flows:
   - {from: api, to: model, label: draft reply, checked against figures}
   - {from: fiona, to: api, label: Approve / Edit / Hold}
   - {from: api, to: n8n, label: save decision, notify test recipient}
+  - {from: elevenlabs, to: n8n, label: optional authenticated WhatsApp forecast lookup for team tests}
+  - {from: n8n, to: web, label: read forecast figures and source rows from deal.json}
