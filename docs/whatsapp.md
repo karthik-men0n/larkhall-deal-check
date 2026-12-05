@@ -1,4 +1,19 @@
-# WhatsApp (Twilio Sandbox)
+# WhatsApp
+
+## ElevenLabs voice notes for Fiona
+
+Fiona can compare the lowest forecast balance on 30- and 60-day terms, correct a misheard term and ask again. This read-only tool returns the engine’s figures and their source records. Use the synthetic Larkhall pack and a team-controlled test account for the demo.
+
+1. Import [the workflow](../n8n/elevenlabs-whatsapp.json) into n8n. On **Lookup request**, select a Header Auth credential with the header name `X-Larkhall-Tool-Key` and a generated secret. Publish the workflow and copy the webhook’s **Production URL**.
+2. In the ElevenLabs agent, add a webhook tool named `lookup_larkhall_terms`. Set the method to POST, use the production URL and configure the same header as a secret. Add one required string body parameter, `terms`, with allowed values `30`, `60` and `both`. Describe it as the payment terms Fiona asked about.
+3. Instruct the agent to call the tool for each forecast question and correction. Read the matching balance exactly, describe it as a forecast and cite a returned file and row where available. For a tool error or unavailable figure, ask Fiona to review. For an unsupported term, ask which supported term she wants. Keep approvals in Fiona’s review screen.
+4. In ElevenLabs **Channels → WhatsApp**, import an eligible business number through a Meta business portfolio you administer. Assign the demo agent and enable messaging and audio message responses. The webhook secret authenticates the agent to n8n. Restrict the WhatsApp demo to team-controlled recipients before enabling replies. The Twilio allowlist below applies only to the Twilio routes.
+
+**Demo check.** From a team test phone, ask “How low does cash go on 60-day terms?” Then say “Correction, I meant 30 days.” Check each answer against its figure in [deal.json](../web/public/data/deal.json) and its source records in the n8n execution. A request for 45 days should lead to clarification. Live audio delivery requires a connected account and a handset test.
+
+[ElevenLabs WhatsApp setup](https://elevenlabs.io/docs/eleven-agents/whatsapp/getting-started) · [Webhook tool configuration](https://elevenlabs.io/docs/eleven-agents/customization/tools/webhook-tools) · [n8n webhook settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
+
+## Twilio Sandbox
 
 The agent answers Maya on real WhatsApp through the Twilio WhatsApp Sandbox. It only talks to
 team-controlled numbers: the sandbox only reaches numbers that joined it, and the app also
